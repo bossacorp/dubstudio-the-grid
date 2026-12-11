@@ -357,6 +357,7 @@
     else if (Date.now() - lastBarAt > STALE_MS) {
       note = `sin compás de Max hace ${Math.round((Date.now() - lastBarAt) / 1000)} s`;
     }
+    if (state.display?.song) note = `${note ? `${note} · ` : ''}canción ${state.display.song}`;
     $('barNote').textContent = note;
   }
 

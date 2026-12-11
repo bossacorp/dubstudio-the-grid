@@ -8,6 +8,8 @@
 //   /grid/lock/<columna> 1|0       columna bloqueada / desbloqueada
 // Entrada (Max → servidor):
 //   /show/bar <compás>             Max marca el compás (entero, desde 1)
+//   /show/song <n>                 canción en curso (1-99). Opcional: la manda el motor de
+//                                  Ser Gentil para que los celulares muestren sus personajes
 export const COLUMNS = ['visual', 'fx', 'vote'];
 export const CELLS = [1, 2, 3];
 
@@ -17,4 +19,7 @@ export const OSC = {
   vote: (cell) => `/grid/vote/${cell}`,
   lock: (column) => `/grid/lock/${column}`,
   bar: '/show/bar',
+  song: '/show/song',
 };
+
+export const SONG_MAX = 99;

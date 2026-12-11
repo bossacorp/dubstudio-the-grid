@@ -36,6 +36,7 @@ test('direcciones del contrato', () => {
   assert.equal(OSC.vote(3), '/grid/vote/3');
   assert.equal(OSC.lock('fx'), '/grid/lock/fx');
   assert.equal(OSC.bar, '/show/bar');
+  assert.equal(OSC.song, '/show/song');
 });
 
 test('sendOsc llega a Max como dirección + entero', async () => {

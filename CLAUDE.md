@@ -41,6 +41,8 @@ Definido en `server/src/oscContract.js`:
 - `/grid/vote/1-3 1` — **ganador** de la ventana de voto (no cada toque)
 - `/grid/lock/<columna> 1|0`
 - `/show/bar <n>` — Max → servidor (puerto `OSC_IN_PORT`, 9100), compás entero
+- `/show/song <n>` — Max → servidor, canción en curso (1-99), **opcional**. La manda el
+  motor de Ser Gentil; va en `display.song` y el estilo `sergentil` cambia de personajes
 
 ## Contrato Ableton → Max (puerto 9200, separado del de The Grid)
 Lo manda `max/ableton/GridOSC.maxpat` (dispositivo M4L) y lo recibe
@@ -146,6 +148,11 @@ docker-compose.yml
   theme}`), `THEME` en `.env` fija el inicial. `?tema=<estilo>` en la URL lo
   fuerza en un solo celular o pantalla (para comparar).
 - Arte propio del artista: reemplazará a `art.js` más adelante.
+- `sergentil` (rama `claude/ser-gentil`): fotos de los personajes de Ser Gentil por canción
+  (`web/public/sergentil/<id>/<columna>-<celda>.webp`, generadas con
+  `tools/sergentil_botones.py` desde las capas del repo `ser-gentil-visuals`; mapa en
+  `sergentil/botones.json`). Sin imágenes se ve el nombre del personaje.
+  `?cancion=3` fuerza la canción en un celular o pantalla. Guía: `docs/ser-gentil.md`.
 
 ## Templates de efectos (cableados en los patches de color)
 Dos tipos, al tempo de Ableton (`live.barms`):

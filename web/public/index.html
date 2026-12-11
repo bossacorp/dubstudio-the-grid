@@ -80,6 +80,7 @@
   const COLUMNS = ['visual', 'fx', 'vote'];
   // ?tema=psicodelico fuerza un estilo en este celular (para probar estilos).
   const forcedTheme = new URLSearchParams(location.search).get('tema');
+  const forcedSong = new URLSearchParams(location.search).get('cancion');
   let state = {
     locks: { visual: false, fx: false, vote: false },
     bar: 0,
@@ -131,12 +132,15 @@
 
   function renderTheme() {
     const theme = forcedTheme || state.display?.theme || 'clasico';
-    if (theme === shownTheme) return;
-    shownTheme = theme;
+    // ?cancion=3 fuerza la canción del estilo Ser Gentil (para probar sin el motor).
+    const song = Number(forcedSong) || state.display?.song || 1;
+    const key = `${theme}|${song}`;
+    if (key === shownTheme) return;
+    shownTheme = key;
     const hasArt = theme !== 'clasico' && window.GridArt?.THEMES.includes(theme);
     document.body.classList.toggle('art', Boolean(hasArt));
     for (const { art, column, cell } of buttons) {
-      art.innerHTML = hasArt ? GridArt.svg(theme, column, cell) : '';
+      art.innerHTML = hasArt ? GridArt.svg(theme, column, cell, song) : '';
     }
   }
 
@@ -194,6 +198,8 @@
     }
   }
 
+  // El estilo Ser Gentil carga su mapa aparte: al llegar, se vuelve a pintar.
+  if (window.GridArt) GridArt.onReady = () => { shownTheme = null; render(); };
   render();
   connect();
 </script>

@@ -1,0 +1,22 @@
+{
+ "_nota": "Qué muestra cada botón con el estilo 'Ser Gentil', por canción (n = lo que manda /show/song). capa = PNG de canciones/<id>/capas/escena/ del repo ser-gentil-visuals (sin .png); null = el arte completo. Las imágenes (visual-1.webp …) salen de tools/sergentil_botones.py. Lo que HACE cada botón vive en el motor (patches/motor.js, tabla GRID): si cambias una capa aquí, cámbiala allá.",
+ "golpes": {"fx": ["Flash", "Registro", "Eco dub"]},
+ "viajes": {"vote": ["Caleidoscopio", "Ondas", "Túnel"], "efecto": ["caleido", "ondas", "tunel"]},
+ "canciones": [
+  {"n": 1, "id": "01_densidad", "titulo": "Densidad", "papel": "#eae3d4", "tinta": "#885951",
+   "visual": [{"capa": "05_mujer", "nombre": "La mujer"}, {"capa": "04_perro", "nombre": "El perro"}, {"capa": "02_auto", "nombre": "El auto"}],
+   "fx": [{"capa": "03_ola_oscura", "nombre": "La ola"}, {"capa": "01_mar_y_barca", "nombre": "La barca"}, {"capa": null, "nombre": "Densidad"}]},
+  {"n": 2, "id": "02_mi_raiz", "titulo": "Mi raíz", "papel": "#eae3d4", "tinta": "#885951",
+   "visual": [{"capa": "05_perro", "nombre": "El perro"}, {"capa": "04_luna", "nombre": "La luna"}, {"capa": "01_barco", "nombre": "El barco"}],
+   "fx": [{"capa": "03_copa", "nombre": "La copa"}, {"capa": "02_isla", "nombre": "La isla"}, {"capa": null, "nombre": "Mi raíz"}]},
+  {"n": 3, "id": "03_desierto", "titulo": "Desierto", "papel": "#eae3d4", "tinta": "#885951",
+   "visual": [{"capa": "03_mujer", "nombre": "La mujer"}, {"capa": "02_oso", "nombre": "El oso"}, {"capa": "01_calavera", "nombre": "La calavera"}],
+   "fx": [{"capa": "04_rocas", "nombre": "Las rocas"}, {"capa": "00_fondo", "nombre": "El desierto"}, {"capa": null, "nombre": "Desierto"}]},
+  {"n": 4, "id": "04_cordon", "titulo": "Cordón", "papel": "#eae3d4", "tinta": "#885951",
+   "visual": [{"capa": "03_mujer", "nombre": "La mujer"}, {"capa": "02_reunion", "nombre": "La reunión"}, {"capa": "01_combi", "nombre": "La combi"}],
+   "fx": [{"capa": "04_fogata", "nombre": "La fogata"}, {"capa": "05_yuca", "nombre": "La yuca"}, {"capa": "06_primer_plano", "nombre": "Los nopales"}]},
+  {"n": 5, "id": "05_por_siempre", "titulo": "Por siempre", "papel": "#eae3d4", "tinta": "#885951",
+   "visual": [{"capa": "06_mujer", "nombre": "La mujer"}, {"capa": "05_oso", "nombre": "El oso"}, {"capa": "07_leon", "nombre": "El león"}],
+   "fx": [{"capa": "02_luna", "nombre": "La luna"}, {"capa": "03_nubes_masa", "nombre": "Las nubes"}, {"capa": "01_estrellas", "nombre": "Las estrellas"}]}
+ ]
+}

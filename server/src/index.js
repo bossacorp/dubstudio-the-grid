@@ -13,6 +13,7 @@ const grid = createGridServer({
 
 listenOsc(config.oscInPort, (address, args) => {
   if (address === OSC.bar) grid.onBar(Number(args[0]));
+  if (address === OSC.song) grid.onSong(Number(args[0]));
 });
 
 if (config.operatorKey === 'changeme') {

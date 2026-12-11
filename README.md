@@ -12,6 +12,10 @@ compás al servidor.
 El operador puede bloquear cualquier columna. Ver `CLAUDE.md` para la
 arquitectura completa y el contrato de mensajes OSC.
 
+> **Rama `claude/ser-gentil`:** versión para el show de Ser Gentil. Los botones muestran los
+> personajes de cada canción y mueven el motor de visuales de Ser Gentil (repo
+> `ser-gentil-visuals`). Cómo montarla: [`docs/ser-gentil.md`](docs/ser-gentil.md).
+
 ## Correrlo
 
 Todo corre en Docker — es la base sobre la que se va a escalar.

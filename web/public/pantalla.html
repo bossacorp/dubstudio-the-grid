@@ -182,6 +182,9 @@
   // ?tema=naturaleza fuerza un estilo en esta pantalla.
   const forcedTheme = params.get('tema');
   let shownTheme = null;
+  let lastState = null;
+  // El estilo Ser Gentil carga su mapa aparte: al llegar, se vuelve a pintar.
+  if (window.GridArt) GridArt.onReady = () => { shownTheme = null; if (lastState) render(lastState); };
 
   // Escala el escenario 1920×1080 a la ventana (en OBS a 1920×1080 queda en 1).
   const stage = document.getElementById('stage');
@@ -224,12 +227,14 @@
 
   function renderTheme(state) {
     const theme = forcedTheme || state.display.theme || 'clasico';
-    if (theme === shownTheme) return;
-    shownTheme = theme;
+    const song = Number(params.get('cancion')) || state.display.song || 1;
+    const key = `${theme}|${song}`;
+    if (key === shownTheme) return;
+    shownTheme = key;
     const hasArt = theme !== 'clasico' && window.GridArt?.THEMES.includes(theme);
     stage.classList.toggle('art', Boolean(hasArt));
     for (const { art, column, cell } of Object.values(cells)) {
-      art.innerHTML = hasArt ? GridArt.svg(theme, column, cell) : '';
+      art.innerHTML = hasArt ? GridArt.svg(theme, column, cell, song) : '';
     }
   }
 
@@ -288,7 +293,7 @@
     });
     ws.addEventListener('message', (event) => {
       const msg = JSON.parse(event.data);
-      if (msg.type === 'state') render(msg.state);
+      if (msg.type === 'state') render((lastState = msg.state));
       if (msg.type === 'fire') flash(msg.column, msg.cell);
     });
     ws.addEventListener('close', () => {

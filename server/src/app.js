@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { WebSocketServer } from 'ws';
-import { OSC, COLUMNS, CELLS } from './oscContract.js';
+import { OSC, COLUMNS, CELLS, SONG_MAX } from './oscContract.js';
 import { createColumns } from './columns.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../web/public');
@@ -15,7 +15,8 @@ const MAX_EVENTS = 30;
 const OPERATOR_THROTTLE_MS = 200;
 const WINNER_BARS_MAX = 64;
 // Estilos de arte de las celdas (celular y /pantalla); el operador cambia en vivo.
-export const THEMES = ['clasico', 'psicodelico', 'atmosferico', 'naturaleza', 'elegante'];
+// 'sergentil' = personajes de las canciones de Ser Gentil (web/public/sergentil/), cambian con /show/song.
+export const THEMES = ['clasico', 'psicodelico', 'atmosferico', 'naturaleza', 'elegante', 'sergentil'];
 const FIRE_ADDRESS = /^\/grid\/(visual|fx|vote)\/([1-3])$/;
 
 // Compara la clave sin filtrar por tiempo de respuesta cuántos caracteres acertó.
@@ -43,6 +44,7 @@ export function createGridServer({
     winnerBars,
     winner: null,
     theme: THEMES.includes(theme) ? theme : 'clasico',
+    song: null, // canción en curso (/show/song), null = nadie la ha dicho
   };
 
   const app = express();
@@ -70,7 +72,13 @@ export function createGridServer({
     return {
       locks,
       ...columns.view(),
-      display: { qr: display.qr, publicUrl, winner: currentWinner(), theme: display.theme },
+      display: {
+        qr: display.qr,
+        publicUrl,
+        winner: currentWinner(),
+        theme: display.theme,
+        song: display.song,
+      },
     };
   }
 
@@ -260,6 +268,14 @@ export function createGridServer({
     broadcastAll();
   }
 
+  // El motor de visuales dice qué canción suena (los celulares cambian de arte).
+  function onSong(song) {
+    if (!Number.isInteger(song) || song < 1 || song > SONG_MAX || song === display.song) return;
+    display.song = song;
+    addEvent(`canción ${song}`);
+    broadcastAll();
+  }
+
   function close() {
     clearTimeout(operatorTimer);
     for (const client of wss.clients) client.terminate();
@@ -267,5 +283,5 @@ export function createGridServer({
     return new Promise((resolve) => server.close(resolve));
   }
 
-  return { server, onBar, close };
+  return { server, onBar, onSong, close };
 }

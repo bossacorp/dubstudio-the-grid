@@ -6,7 +6,12 @@
 //   fila 3 → crossfade A↔B
 // y cada columna conserva su color (verde, amarillo, rojo).
 //
-// Uso: GridArt.svg(tema, columna, celda) → string SVG ('' en "clasico").
+// Uso: GridArt.svg(tema, columna, celda, canción) → string HTML/SVG ('' en "clasico").
+//
+// "sergentil": personajes de la canción en curso (display.song, que manda el motor
+// de Ser Gentil por /show/song). Las imágenes viven en sergentil/<id>/<columna>-<celda>.webp
+// y el mapa en sergentil/botones.json; mientras no estén, se ve el nombre del personaje.
+// Cuando termina de cargar botones.json se llama a GridArt.onReady (para volver a pintar).
 (function () {
   // [principal, oscuro, claro]
   const COLORS = {
@@ -15,13 +20,14 @@
     vote: ['#e11d1d', '#2a0606', '#ffa497'],
   };
 
-  const THEMES = ['clasico', 'psicodelico', 'atmosferico', 'naturaleza', 'elegante'];
+  const THEMES = ['clasico', 'psicodelico', 'atmosferico', 'naturaleza', 'elegante', 'sergentil'];
   const LABELS = {
     clasico: 'Clásico',
     psicodelico: 'Psicodélico',
     atmosferico: 'Atmosférico',
     naturaleza: 'Naturaleza',
     elegante: 'Elegante',
+    sergentil: 'Ser Gentil',
   };
 
   const range = (n) => Array.from({ length: n }, (_, i) => i);
@@ -146,12 +152,32 @@
       `<g class="ga-sway-x rev" style="--d:5s"><circle cx="60" cy="50" r="22" fill="none" stroke="${light}" stroke-width="1"/></g>`, defs);
   }
 
-  const RENDER = { psicodelico, atmosferico, naturaleza, elegante };
+  // ---------------- Ser Gentil: el arte de la canción en curso ----------------
+  let SG = null; // contenido de sergentil/botones.json
+  const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+  function sergentil(column, cell, id, song) {
+    if (!SG) return '<div class="sg"></div>';
+    const s = SG.canciones.find((c) => c.n === song) || SG.canciones[0];
+    let nombre;
+    let detalle = '';
+    if (column === 'vote') nombre = SG.viajes.vote[cell - 1];
+    else {
+      nombre = s[column]?.[cell - 1]?.nombre ?? '';
+      if (column === 'fx') detalle = SG.golpes.fx[cell - 1];
+    }
+    // La imagen tapa al nombre; si no existe, se quita y queda el nombre.
+    return `<div class="sg" style="--papel:${s.papel};--tinta:${s.tinta}">` +
+      `<span class="sg-nombre">${esc(nombre)}${detalle ? `<small>${esc(detalle)}</small>` : ''}</span>` +
+      `<img src="sergentil/${s.id}/${column}-${cell}.webp" alt="" draggable="false" onerror="this.remove()">` +
+      `<span class="sg-pie">${esc(nombre)}</span></div>`;
+  }
 
-  function svg(theme, column, cell) {
+  const RENDER = { psicodelico, atmosferico, naturaleza, elegante, sergentil };
+
+  function svg(theme, column, cell, song) {
     const fn = RENDER[theme];
     if (!fn || !COLORS[column]) return '';
-    return fn(column, cell, `${column}${cell}`);
+    return fn(column, cell, `${column}${cell}`, song);
   }
 
   // Animaciones compartidas. Solo transform/opacity: baratas en celulares.
@@ -190,11 +216,32 @@
     }
     @keyframes ga-fade { from { opacity: 1; } to { opacity: 0; } }
     @keyframes ga-blink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    .ga .sg { position: absolute; inset: 0; background: var(--papel, #eae3d4); }
+    .ga .sg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      animation: sg-respira 6s ease-in-out infinite alternate; }
+    .ga .sg-nombre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; padding: 6px; text-align: center; font: 600 0.9rem/1.1 Georgia, serif;
+      color: var(--tinta, #885951); }
+    .ga .sg-nombre small { font: 400 0.7rem system-ui, sans-serif; opacity: .8; margin-top: 4px; }
+    .ga .sg-pie { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; text-align: center;
+      font: 600 0.62rem/1 system-ui, sans-serif; color: #fff; letter-spacing: .02em;
+      background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+    .ga .sg-nombre + .sg-pie { display: none; }
+    @keyframes sg-respira { from { transform: scale(1); } to { transform: scale(1.06); } }
     @media (prefers-reduced-motion: reduce) { .ga * { animation: none !important; } }
   `;
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
 
-  window.GridArt = { THEMES, LABELS, svg };
+  const GridArt = { THEMES, LABELS, svg, onReady: null };
+  window.GridArt = GridArt;
+  fetch('sergentil/botones.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+      SG = data;
+      GridArt.onReady?.();
+    })
+    .catch(() => {});
 })();

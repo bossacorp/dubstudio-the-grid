@@ -47,6 +47,7 @@ test('por defecto el QR se muestra; PUBLIC_URL viaja en el estado', async () => 
     publicUrl: 'http://192.168.1.45:8080',
     winner: null,
     theme: 'clasico',
+    song: null,
   });
   s.ws.close();
 });
@@ -219,4 +220,22 @@ test('la vista previa (monitor) no cuenta como pantalla de OBS', async () => {
   phone.send({ type: 'touch', column: 'visual', cell: 1, deviceId: 'a' });
   assert.deepEqual(await mini.next((m) => m.type === 'fire'), { type: 'fire', column: 'visual', cell: 1 });
   for (const c of [op, obs, mini, phone]) c.ws.close();
+});
+
+test('canción en curso (/show/song): llega a celulares y pantalla; valores raros se ignoran', async () => {
+  const { grid: g, base } = await setup({ theme: 'sergentil' });
+  const phone = await connect(base);
+  assert.equal((await phone.next((m) => m.type === 'state')).state.display.theme, 'sergentil');
+  g.onSong(0);
+  g.onSong(2.5);
+  g.onSong(100);
+  g.onSong(3);
+  const msg = await phone.next((m) => m.type === 'state' && m.state.display.song !== null);
+  assert.equal(msg.state.display.song, 3);
+  const s = await screen(base);
+  g.onSong(3); // repetida (el motor la reenvía cada 4 compases): no hace falta avisar
+  g.onSong(5);
+  assert.equal((await s.next((m) => m.type === 'state' && m.state.display.song === 5)).state.display.song, 5);
+  phone.ws.close();
+  s.ws.close();
 });
